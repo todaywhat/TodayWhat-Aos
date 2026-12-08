@@ -38,7 +38,7 @@ fun WeeklyMealCard(
             modifier = modifier
                 .fillMaxWidth()
                 .clip(CardShape)
-                .background(color.CardBackground)
+                .background(color.CardBackgroundSecondary)
                 .then(if (isFocused) Modifier.border(1.dp, color.Black, CardShape) else Modifier)
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -123,7 +123,7 @@ fun WeeklyMealEmptyCard(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .height(56.dp)
                 .clip(CardShape)
-                .background(color.CardBackground),
+                .background(color.CardBackgroundSecondary),
             contentAlignment = Alignment.Center
         ) {
             Text(
