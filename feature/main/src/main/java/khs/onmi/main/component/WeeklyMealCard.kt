@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.onmi.domain.model.meal.MealMenuItem
 import khs.onmi.core.designsystem.icon.AllergyBanIcon
@@ -131,6 +132,54 @@ fun WeeklyMealEmptyCard(modifier: Modifier = Modifier) {
                 style = typography.Body1,
                 color = color.UnselectedPrimary
             )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun WeeklyMealCardPre() {
+    val menus = listOf(
+        MealMenuItem("쌀밥", emptyList()),
+        MealMenuItem("쇠고기야채죽", emptyList()),
+        MealMenuItem("어묵채볶음", listOf(1)),
+        MealMenuItem("배추김치", emptyList()),
+    )
+    ONMITheme { color, _ ->
+        Column(
+            modifier = Modifier
+                .background(color.BackgroundSecondary)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            WeeklyMealCard(
+                title = "오늘 점심",
+                kcal = "2,124 Kcal",
+                menus = menus,
+                selectedAllergyIds = setOf(1),
+                isFocused = true
+            )
+            WeeklyMealCard(
+                title = "저녁",
+                kcal = "1,980 Kcal",
+                menus = menus,
+                selectedAllergyIds = setOf(1),
+                isFocused = false
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun WeeklyMealEmptyCardPre() {
+    ONMITheme { color, _ ->
+        Box(
+            modifier = Modifier
+                .background(color.BackgroundSecondary)
+                .padding(16.dp)
+        ) {
+            WeeklyMealEmptyCard()
         }
     }
 }

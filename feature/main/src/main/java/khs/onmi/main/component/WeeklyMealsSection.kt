@@ -344,3 +344,17 @@ private fun WeeklyMealsLoadingPre() {
         )
     }
 }
+
+@PreviewLightDark
+@Composable
+private fun WeeklyMealsErrorPre() {
+    WeeklyMealsPreviewFrame {
+        WeeklyMealsSection(
+            state = WeeklyMealState.Failure(MealException.InternetDisconnected),
+            today = PreviewToday,
+            selectedAllergyIds = emptySet(),
+            onReloadClick = {},
+            onContactClick = {}
+        )
+    }
+}
