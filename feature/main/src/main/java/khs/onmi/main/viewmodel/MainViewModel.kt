@@ -11,6 +11,7 @@ import com.onmi.domain.usecase.timetable.TimeTableState
 import com.onmi.domain.usecase.user.GetUserInfoFlowUseCase
 import com.onmi.domain.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
+import khs.onmi.main.component.WeekType
 import khs.onmi.main.viewmodel.container.MainSideEffect
 import khs.onmi.main.viewmodel.container.MainState
 import kotlinx.coroutines.flow.catch
@@ -97,6 +98,14 @@ class MainViewModel @Inject constructor(
             reduce {
                 state.copy(mealState = response)
             }
+        }
+    }
+
+    fun selectWeek(week: WeekType) = intent {
+        if (state.selectedWeek == null) return@intent
+
+        reduce {
+            state.copy(selectedWeek = week)
         }
     }
 }

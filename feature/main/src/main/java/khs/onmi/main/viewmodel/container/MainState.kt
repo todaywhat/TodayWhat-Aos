@@ -2,6 +2,7 @@ package khs.onmi.main.viewmodel.container
 
 import com.onmi.domain.usecase.meal.MealState
 import com.onmi.domain.usecase.timetable.TimeTableState
+import khs.onmi.main.component.WeekType
 
 data class MainState(
     val schoolName: String = "",
@@ -11,4 +12,5 @@ data class MainState(
     val mealState: MealState = MealState.Loading,
     val timeTableState: TimeTableState = TimeTableState.Loading,
     val selectedAllergyIds: Set<Int> = emptySet(),
+    val selectedWeek: WeekType? = null,
 )
