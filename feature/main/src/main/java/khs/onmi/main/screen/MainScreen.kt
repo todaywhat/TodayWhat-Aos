@@ -29,12 +29,13 @@ import khs.onmi.core.designsystem.icon.SettingIcon
 import khs.onmi.core.designsystem.theme.ONMITheme
 import khs.onmi.core.designsystem.utils.WrappedIconButton
 import khs.onmi.main.component.MainTabRow
-import khs.onmi.main.component.MealsSection
 import khs.onmi.main.component.TimeTableSection
 import khs.onmi.main.component.WeekSelector
 import khs.onmi.main.component.WeekType
+import khs.onmi.main.component.WeeklyMealsSection
 import khs.onmi.main.viewmodel.container.MainState
 import khs.onmi.navigation.ONMINavRoutes
+import java.time.LocalDate
 
 @Composable
 fun MainScreen(
@@ -43,6 +44,7 @@ fun MainScreen(
     reloadTimeTable: () -> Unit,
     reloadMeal: () -> Unit,
     onWeekSelected: (WeekType) -> Unit,
+    onContactClick: () -> Unit,
 ) {
     var isWeekSelectorExpanded by remember { mutableStateOf(false) }
     val pagerState = rememberPagerState(pageCount = { 2 })
@@ -108,10 +110,12 @@ fun MainScreen(
                 state = pagerState,
             ) { index ->
                 when (index) {
-                    0 -> MealsSection(
-                        state = uiState.mealState,
+                    0 -> WeeklyMealsSection(
+                        state = uiState.weeklyMealState,
+                        today = remember { LocalDate.now() },
                         selectedAllergyIds = uiState.selectedAllergyIds,
-                        onReloadClick = reloadMeal
+                        onReloadClick = reloadMeal,
+                        onContactClick = onContactClick
                     )
 
                     1 -> TimeTableSection(
@@ -137,5 +141,6 @@ private fun MainScreenPre() {
         reloadTimeTable = {},
         reloadMeal = {},
         onWeekSelected = {},
+        onContactClick = {},
     )
 }
