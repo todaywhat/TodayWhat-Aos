@@ -121,7 +121,7 @@ fun InfoCard(
     school: String,
     grade: Int,
     `class`: Int,
-    date: String,
+    date: String?,
 ) {
     ONMITheme { color, typography ->
         Box(
@@ -174,7 +174,7 @@ fun InfoCard(
                 )
                 ColumnSpacer(dp = 8.dp)
                 Text(
-                    text = "${grade}학년 ${`class`}반 • $date",
+                    text = "${grade}학년 ${`class`}반" + if (date != null) " • $date" else "",
                     style = typography.Body2,
                     color = color.UnselectedPrimary
                 )
