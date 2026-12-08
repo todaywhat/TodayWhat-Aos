@@ -206,6 +206,32 @@ fun WidgetAddIcon(
     )
 }
 
+@Composable
+fun AllergyBanIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    Icon(
+        painter = painterResource(R.drawable.ic_allergy_ban),
+        contentDescription = "Allergy Ban Icon",
+        tint = tint,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun ArrowUpIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    Icon(
+        painter = painterResource(R.drawable.ic_arrow_up),
+        contentDescription = "Arrow Up Icon",
+        tint = tint,
+        modifier = modifier
+    )
+}
+
 @Preview
 @Composable
 fun IconsPre() {
@@ -226,6 +252,8 @@ fun IconsPre() {
             ArrowBackIcon(tint = color.TextPrimary)
             PaperIcon(tint = color.TextPrimary)
             WidgetAddIcon(tint = color.TextPrimary)
+            AllergyBanIcon(tint = color.TextPrimary)
+            ArrowUpIcon(tint = color.TextPrimary)
         }
     }
 }
