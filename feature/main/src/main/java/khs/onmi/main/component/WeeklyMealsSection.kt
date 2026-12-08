@@ -92,7 +92,9 @@ fun WeeklyMealsSection(
 private fun WeeklyMealEmpty(onContactClick: () -> Unit) {
     ONMITheme { color, typography ->
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(color.BackgroundSecondary),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -132,13 +134,19 @@ private fun WeeklyMealList(
     val scope = rememberCoroutineScope()
     val showTodayButton by remember(listState, todayHeaderIndex) {
         derivedStateOf {
+            val visibleItems = listState.layoutInfo.visibleItemsInfo
             todayHeaderIndex != null &&
-                listState.layoutInfo.visibleItemsInfo.none { it.index == todayHeaderIndex }
+                visibleItems.isNotEmpty() &&
+                visibleItems.none { it.index == todayHeaderIndex }
         }
     }
 
     ONMITheme { color, typography ->
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(color.BackgroundSecondary)
+        ) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
