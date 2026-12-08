@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -76,6 +77,7 @@ fun MainScreen(
                 leading = {
                     if (uiState.selectedWeek != null) {
                         WeekSelector(
+                            modifier = Modifier.offset(x = (-4).dp),
                             selectedWeek = uiState.selectedWeek,
                             expanded = isWeekSelectorExpanded,
                             onExpandedChange = { isWeekSelectorExpanded = it },
