@@ -30,11 +30,12 @@ import khs.onmi.core.designsystem.theme.ONMITheme
 import khs.onmi.core.designsystem.utils.WrappedIconButton
 import khs.onmi.main.component.MainTabRow
 import khs.onmi.main.component.MealsSection
-import khs.onmi.main.component.TimeTableSection
 import khs.onmi.main.component.WeekSelector
 import khs.onmi.main.component.WeekType
+import khs.onmi.main.component.WeeklyTimeTableSection
 import khs.onmi.main.viewmodel.container.MainState
 import khs.onmi.navigation.ONMINavRoutes
+import java.time.LocalDate
 
 @Composable
 fun MainScreen(
@@ -114,8 +115,9 @@ fun MainScreen(
                         onReloadClick = reloadMeal
                     )
 
-                    1 -> TimeTableSection(
-                        timeTableState = uiState.timeTableState,
+                    1 -> WeeklyTimeTableSection(
+                        state = uiState.weeklyTimeTableState,
+                        today = remember { LocalDate.now() },
                         onReloadClick = reloadTimeTable
                     )
                 }
