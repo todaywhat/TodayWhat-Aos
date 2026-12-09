@@ -48,10 +48,6 @@ private val GridCornerRadius = 16.dp
 private val SectionPadding = 16.dp
 private val FirstWeekendIndex = DayOfWeek.SATURDAY.value - 1
 
-/**
- * 주간 시간표. 교시 열, 요일 헤더, 카드 그리드가 하나의 가로 스크롤 영역 안에서 함께 움직인다.
- * 세로 스크롤은 [verticalScrollState]로 외부(InfoCard 접힘 등)에서 관찰할 수 있다.
- */
 @Composable
 fun WeeklyTimeTableSection(
     state: WeeklyTimeTableState,
