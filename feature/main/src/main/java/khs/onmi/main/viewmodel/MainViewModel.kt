@@ -9,7 +9,6 @@ import com.onmi.domain.usecase.meal.MealState
 import com.onmi.domain.usecase.timetable.GetTimeTableUseCase
 import com.onmi.domain.usecase.timetable.TimeTableState
 import com.onmi.domain.usecase.user.GetUserInfoFlowUseCase
-import com.onmi.domain.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import khs.onmi.main.component.WeekType
 import khs.onmi.main.viewmodel.container.MainSideEffect
@@ -60,7 +59,6 @@ class MainViewModel @Inject constructor(
             intent {
                 reduce {
                     state.copy(
-                        targetDate = DateUtils.convertToMonthDay(targetDate),
                         schoolName = userEntity.schoolName,
                         grade = userEntity.grade,
                         `class` = userEntity.classroom

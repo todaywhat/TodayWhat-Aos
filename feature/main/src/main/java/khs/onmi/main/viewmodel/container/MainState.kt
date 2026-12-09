@@ -8,7 +8,6 @@ data class MainState(
     val schoolName: String = "",
     val grade: Int = 0,
     val `class`: Int = 0,
-    val targetDate: String = "",
     val mealState: MealState = MealState.Loading,
     val timeTableState: TimeTableState = TimeTableState.Loading,
     val selectedAllergyIds: Set<Int> = emptySet(),

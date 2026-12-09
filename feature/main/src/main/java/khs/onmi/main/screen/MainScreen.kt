@@ -96,8 +96,7 @@ fun MainScreen(
                 isMeal = pagerState.currentPage == 0,
                 school = uiState.schoolName,
                 grade = uiState.grade,
-                `class` = uiState.`class`,
-                date = uiState.targetDate
+                `class` = uiState.`class`
             )
             Spacer(modifier = Modifier.height(25.dp))
             MainTabRow(
@@ -133,7 +132,6 @@ private fun MainScreenPre() {
             schoolName = "광주소프트웨어마이스터고등학교",
             grade = 3,
             `class` = 1,
-            targetDate = "12월 8일",
         ),
         navigate = {},
         reloadTimeTable = {},
