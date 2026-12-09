@@ -7,20 +7,23 @@ import khs.onmi.main.model.FocusedMeal
 import khs.onmi.main.model.MealTime
 import khs.onmi.main.model.MealUiModel
 import khs.onmi.main.model.WeeklyMealState
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 internal fun tempWeeklyMealState(week: WeekType): WeeklyMealState {
-    val today = LocalDate.now()
+    val formatter = SimpleDateFormat("yyyyMMdd", Locale.KOREAN)
+    val today = formatter.format(Calendar.getInstance().time)
     val weekOffset = when (week) {
-        WeekType.LAST_WEEK -> -1L
-        WeekType.THIS_WEEK -> 0L
-        WeekType.NEXT_WEEK -> 1L
+        WeekType.LAST_WEEK -> -1
+        WeekType.THIS_WEEK -> 0
+        WeekType.NEXT_WEEK -> 1
     }
-    val monday = today
-        .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        .plusWeeks(weekOffset)
+    val calendar = Calendar.getInstance().apply {
+        firstDayOfWeek = Calendar.MONDAY
+        set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        add(Calendar.WEEK_OF_YEAR, weekOffset)
+    }
 
     val menus = listOf(
         listOf(
@@ -47,9 +50,11 @@ internal fun tempWeeklyMealState(week: WeekType): WeeklyMealState {
         ),
     )
 
-    val days = (0L..6L).map { offset ->
-        val date = monday.plusDays(offset)
-        val isWeekend = date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY
+    val days = (0..6).map { offset ->
+        val date = formatter.format(calendar.time)
+        val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
+        val isWeekend = dayOfWeek == Calendar.SATURDAY || dayOfWeek == Calendar.SUNDAY
+        calendar.add(Calendar.DAY_OF_MONTH, 1)
         DailyMealUiModel(
             date = date,
             meals = if (isWeekend) {
@@ -58,8 +63,8 @@ internal fun tempWeeklyMealState(week: WeekType): WeeklyMealState {
                 MealTime.entries.mapIndexed { index, time ->
                     MealUiModel(
                         time = time,
-                        kcal = "${(820 + offset * 37 + index * 61)} Kcal",
-                        menus = menus[((offset + index) % menus.size).toInt()],
+                        kcal = "${820 + offset * 37 + index * 61} Kcal",
+                        menus = menus[(offset + index) % menus.size],
                     )
                 }
             }

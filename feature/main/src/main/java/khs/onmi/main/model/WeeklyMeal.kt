@@ -2,7 +2,6 @@ package khs.onmi.main.model
 
 import com.onmi.domain.model.meal.MealMenuItem
 import com.onmi.domain.usecase.meal.MealException
-import java.time.LocalDate
 
 enum class MealTime(val label: String) {
     BREAKFAST("아침"),
@@ -17,12 +16,12 @@ data class MealUiModel(
 )
 
 data class DailyMealUiModel(
-    val date: LocalDate,
+    val date: String,
     val meals: List<MealUiModel>,
 )
 
 data class FocusedMeal(
-    val date: LocalDate,
+    val date: String,
     val time: MealTime,
 )
 

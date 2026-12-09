@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.onmi.domain.model.meal.MealMenuItem
+import com.onmi.domain.util.DateUtils
 import khs.onmi.core.common.android.EventLogger
 import khs.onmi.core.common.android.SelectedType
 import khs.onmi.core.designsystem.component.InfoCard
@@ -41,7 +42,6 @@ import khs.onmi.main.model.MealUiModel
 import khs.onmi.main.model.WeeklyMealState
 import khs.onmi.main.viewmodel.container.MainState
 import khs.onmi.navigation.ONMINavRoutes
-import java.time.LocalDate
 
 @Composable
 fun MainScreen(
@@ -118,7 +118,7 @@ fun MainScreen(
                 when (index) {
                     0 -> WeeklyMealsSection(
                         state = uiState.weeklyMealState,
-                        today = remember { LocalDate.now() },
+                        today = remember { DateUtils.convertMillisToDateString(System.currentTimeMillis()) },
                         selectedAllergyIds = uiState.selectedAllergyIds,
                         onReloadClick = reloadMeal,
                         onContactClick = onContactClick
@@ -154,7 +154,7 @@ private fun MainScreenPre() {
 @PreviewLightDark
 @Composable
 private fun MainScreenWithMealsPre() {
-    val today = LocalDate.now()
+    val today = DateUtils.convertMillisToDateString(System.currentTimeMillis())
     val menus = listOf(
         MealMenuItem("쌀밥", emptyList()),
         MealMenuItem("쇠고기야채죽", emptyList()),
@@ -172,7 +172,7 @@ private fun MainScreenWithMealsPre() {
                         date = today,
                         meals = MealTime.entries.map { MealUiModel(it, "2,124 Kcal", menus) }
                     ),
-                    DailyMealUiModel(date = today.plusDays(1), meals = emptyList()),
+                    DailyMealUiModel(date = DateUtils.getNextDayDate(), meals = emptyList()),
                 ),
                 focusedMeal = FocusedMeal(today, MealTime.LUNCH)
             ),

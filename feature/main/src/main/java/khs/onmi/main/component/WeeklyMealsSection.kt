@@ -40,17 +40,18 @@ import khs.onmi.main.model.MealTime
 import khs.onmi.main.model.MealUiModel
 import khs.onmi.main.model.WeeklyMealState
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
+import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlin.math.roundToLong
 
-private val DateHeaderFormatter = DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN)
+private const val DATE_PATTERN = "yyyyMMdd"
+private const val DATE_HEADER_PATTERN = "M월 d일 EEEE"
+private const val MILLIS_PER_DAY = 86_400_000.0
 
 @Composable
 fun WeeklyMealsSection(
     state: WeeklyMealState,
-    today: LocalDate,
+    today: String,
     selectedAllergyIds: Set<Int>,
     onReloadClick: () -> Unit,
     onContactClick: () -> Unit,
@@ -121,7 +122,7 @@ private fun WeeklyMealEmpty(onContactClick: () -> Unit) {
 private fun WeeklyMealList(
     days: List<DailyMealUiModel>,
     focusedMeal: FocusedMeal?,
-    today: LocalDate,
+    today: String,
     selectedAllergyIds: Set<Int>,
 ) {
     val headerIndices = remember(days) { days.headerIndices() }
@@ -156,7 +157,7 @@ private fun WeeklyMealList(
                 days.forEachIndexed { dayIndex, day ->
                     item(key = "header-${day.date}") {
                         Text(
-                            text = day.date.format(DateHeaderFormatter),
+                            text = remember(day.date) { dateHeader(day.date) },
                             style = typography.Body3,
                             color = color.TextSecondary,
                             modifier = Modifier.padding(
@@ -224,13 +225,25 @@ private fun List<DailyMealUiModel>.headerIndices(): List<Int> {
     }
 }
 
-private fun mealTitle(date: LocalDate, today: LocalDate, time: MealTime): String =
-    when (ChronoUnit.DAYS.between(today, date)) {
+private fun mealTitle(date: String, today: String, time: MealTime): String =
+    when (daysBetween(today, date)) {
         0L -> "오늘 ${time.label}"
         1L -> "내일 ${time.label}"
         -1L -> "어제 ${time.label}"
         else -> time.label
     }
+
+private fun dateHeader(date: String): String {
+    val parsed = SimpleDateFormat(DATE_PATTERN, Locale.KOREAN).parse(date) ?: return date
+    return SimpleDateFormat(DATE_HEADER_PATTERN, Locale.KOREAN).format(parsed)
+}
+
+private fun daysBetween(from: String, to: String): Long? {
+    val formatter = SimpleDateFormat(DATE_PATTERN, Locale.KOREAN)
+    val fromTime = formatter.parse(from)?.time ?: return null
+    val toTime = formatter.parse(to)?.time ?: return null
+    return ((toTime - fromTime) / MILLIS_PER_DAY).roundToLong()
+}
 
 private val PreviewMenus = listOf(
     MealMenuItem("쌀밥", emptyList()),
@@ -240,9 +253,11 @@ private val PreviewMenus = listOf(
     MealMenuItem("배추김치", emptyList()),
     MealMenuItem("유기농요구르트", emptyList()),
 )
-private val PreviewToday = LocalDate.of(2025, 8, 23)
+private const val PreviewToday = "20250823"
+private const val PreviewTomorrow = "20250824"
+private const val PreviewDayAfterTomorrow = "20250825"
 
-private fun previewDay(date: LocalDate, withMeals: Boolean = true) = DailyMealUiModel(
+private fun previewDay(date: String, withMeals: Boolean = true) = DailyMealUiModel(
     date = date,
     meals = if (withMeals) {
         MealTime.entries.map { MealUiModel(it, "2,124 Kcal", PreviewMenus) }
@@ -268,7 +283,7 @@ private fun WeeklyMealsFocusedBreakfastPre() {
     WeeklyMealsPreviewFrame {
         WeeklyMealsSection(
             state = WeeklyMealState.Success(
-                days = listOf(previewDay(PreviewToday), previewDay(PreviewToday.plusDays(1))),
+                days = listOf(previewDay(PreviewToday), previewDay(PreviewTomorrow)),
                 focusedMeal = FocusedMeal(PreviewToday, MealTime.BREAKFAST)
             ),
             today = PreviewToday,
@@ -285,7 +300,7 @@ private fun WeeklyMealsFocusedLunchPre() {
     WeeklyMealsPreviewFrame {
         WeeklyMealsSection(
             state = WeeklyMealState.Success(
-                days = listOf(previewDay(PreviewToday), previewDay(PreviewToday.plusDays(1))),
+                days = listOf(previewDay(PreviewToday), previewDay(PreviewTomorrow)),
                 focusedMeal = FocusedMeal(PreviewToday, MealTime.LUNCH)
             ),
             today = PreviewToday,
@@ -304,8 +319,8 @@ private fun WeeklyMealsLongListPre() {
             state = WeeklyMealState.Success(
                 days = listOf(
                     previewDay(PreviewToday),
-                    previewDay(PreviewToday.plusDays(1), withMeals = false),
-                    previewDay(PreviewToday.plusDays(2), withMeals = false),
+                    previewDay(PreviewTomorrow, withMeals = false),
+                    previewDay(PreviewDayAfterTomorrow, withMeals = false),
                 ),
                 focusedMeal = FocusedMeal(PreviewToday, MealTime.BREAKFAST)
             ),
