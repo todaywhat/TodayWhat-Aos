@@ -37,9 +37,6 @@ import khs.onmi.core.designsystem.modifier.onmiClickable
 import khs.onmi.core.designsystem.theme.ONMITheme
 import kotlin.math.roundToInt
 
-/**
- * 메인 화면에서 조회할 주차. 임시로 feature:main 에 두었으며, UseCase 연동 시 domain 으로 이동 예정.
- */
 enum class WeekType(val label: String) {
     LAST_WEEK(label = "저번 주"),
     THIS_WEEK(label = "이번 주"),
@@ -50,11 +47,6 @@ private val SelectorPanelTopGap = 8.dp
 private val SelectorPanelHorizontalMargin = 16.dp
 private val SelectorScrimColor = Color.Black.copy(alpha = 0.6f)
 
-/**
- * 탑바에 놓이는 "이번 주 ▼" 트리거.
- * 탭하면 화면 전체에 dim 이 깔리고 트리거 아래로 [WeekSegmentedControl] 패널이 펼쳐진다.
- * dim 영역(트리거 포함)을 탭하거나, 뒤로가기, 주차 선택 시 닫힌다.
- */
 @Composable
 fun WeekSelector(
     modifier: Modifier = Modifier,
@@ -117,9 +109,6 @@ fun WeekSelector(
     }
 }
 
-/**
- * 저번 주 / 이번 주 / 다음 주 3분할 선택 UI.
- */
 @Composable
 fun WeekSegmentedControl(
     modifier: Modifier = Modifier,
@@ -157,9 +146,6 @@ fun WeekSegmentedControl(
     }
 }
 
-/**
- * Popup 을 윈도우 원점에 붙여 화면 전체를 덮게 한다. 패널 위치는 콘텐츠 쪽에서 offset 으로 잡는다.
- */
 private object FullWindowPositionProvider : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
