@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,8 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -60,7 +60,7 @@ fun WeekSelector(
     ONMITheme { color, typography ->
         Row(
             modifier = modifier
-                .onGloballyPositioned { anchorBottomPx = it.boundsInWindow().bottom.roundToInt() }
+                .onGloballyPositioned { anchorBottomPx = it.positionOnScreen().y.roundToInt() + it.size.height }
                 .clip(RoundedCornerShape(4.dp))
                 .onmiClickable(onClick = { onExpandedChange(!expanded) })
                 .padding(4.dp),
@@ -95,7 +95,13 @@ fun WeekSelector(
             ) {
                 WeekSegmentedControl(
                     modifier = Modifier
-                        .offset { IntOffset(x = 0, y = anchorBottomPx + SelectorPanelTopGap.roundToPx()) }
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            layout(placeable.width, placeable.height) {
+                                val scrimTopPx = coordinates?.parentLayoutCoordinates?.positionOnScreen()?.y?.roundToInt() ?: 0
+                                placeable.place(x = 0, y = anchorBottomPx - scrimTopPx + SelectorPanelTopGap.roundToPx())
+                            }
+                        }
                         .fillMaxWidth()
                         .padding(horizontal = SelectorPanelHorizontalMargin),
                     selectedWeek = selectedWeek,
