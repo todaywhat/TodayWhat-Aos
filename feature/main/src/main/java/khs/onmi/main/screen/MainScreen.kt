@@ -6,18 +6,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import khs.onmi.core.common.android.EventLogger
 import khs.onmi.core.common.android.SelectedType
@@ -29,6 +31,8 @@ import khs.onmi.core.designsystem.utils.WrappedIconButton
 import khs.onmi.main.component.MainTabRow
 import khs.onmi.main.component.MealsSection
 import khs.onmi.main.component.TimeTableSection
+import khs.onmi.main.component.WeekSelector
+import khs.onmi.main.component.WeekType
 import khs.onmi.main.viewmodel.container.MainState
 import khs.onmi.navigation.ONMINavRoutes
 
@@ -38,7 +42,9 @@ fun MainScreen(
     navigate: (route: String) -> Unit,
     reloadTimeTable: () -> Unit,
     reloadMeal: () -> Unit,
+    onWeekSelected: (WeekType) -> Unit,
 ) {
+    var isWeekSelectorExpanded by remember { mutableStateOf(false) }
     val pagerState = rememberPagerState(pageCount = { 2 })
     var dragStartPage by remember { mutableIntStateOf(pagerState.currentPage) }
 
@@ -58,7 +64,7 @@ fun MainScreen(
         }
     }
 
-    ONMITheme { color, typography ->
+    ONMITheme { color, _ ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -68,10 +74,12 @@ fun MainScreen(
             Spacer(modifier = Modifier.height(16.dp))
             TopNavigationBar(
                 leading = {
-                    Text(
-                        text = "오늘뭐임",
-                        style = typography.Headline3,
-                        color = color.Black
+                    WeekSelector(
+                        modifier = Modifier.offset(x = (-4).dp),
+                        selectedWeek = uiState.selectedWeek,
+                        expanded = isWeekSelectorExpanded,
+                        onExpandedChange = { isWeekSelectorExpanded = it },
+                        onWeekSelected = onWeekSelected
                     )
                 },
                 trailing = {
@@ -88,8 +96,7 @@ fun MainScreen(
                 isMeal = pagerState.currentPage == 0,
                 school = uiState.schoolName,
                 grade = uiState.grade,
-                `class` = uiState.`class`,
-                date = uiState.targetDate
+                `class` = uiState.`class`
             )
             Spacer(modifier = Modifier.height(25.dp))
             MainTabRow(
@@ -115,4 +122,20 @@ fun MainScreen(
             }
         }
     }
+}
+
+@PreviewLightDark
+@Composable
+private fun MainScreenPre() {
+    MainScreen(
+        uiState = MainState(
+            schoolName = "광주소프트웨어마이스터고등학교",
+            grade = 3,
+            `class` = 1,
+        ),
+        navigate = {},
+        reloadTimeTable = {},
+        reloadMeal = {},
+        onWeekSelected = {},
+    )
 }
