@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.onmi.domain.util.DateUtils
 import khs.onmi.core.common.android.EventLogger
 import khs.onmi.core.common.android.SelectedType
 import khs.onmi.core.designsystem.component.InfoCard
@@ -35,7 +36,6 @@ import khs.onmi.main.component.WeekType
 import khs.onmi.main.component.WeeklyTimeTableSection
 import khs.onmi.main.viewmodel.container.MainState
 import khs.onmi.navigation.ONMINavRoutes
-import java.time.LocalDate
 
 @Composable
 fun MainScreen(
@@ -117,7 +117,7 @@ fun MainScreen(
 
                     1 -> WeeklyTimeTableSection(
                         state = uiState.weeklyTimeTableState,
-                        today = remember { LocalDate.now() },
+                        today = remember { DateUtils.convertMillisToDateString(System.currentTimeMillis()) },
                         onReloadClick = reloadTimeTable
                     )
                 }

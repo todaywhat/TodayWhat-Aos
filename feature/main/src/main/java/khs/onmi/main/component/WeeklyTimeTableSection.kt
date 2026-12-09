@@ -21,10 +21,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,9 +37,7 @@ import khs.onmi.core.designsystem.component.LoadingLottie
 import khs.onmi.core.designsystem.theme.ONMITheme
 import khs.onmi.main.model.DailyTimeTableUiModel
 import khs.onmi.main.model.WeeklyTimeTableState
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.format.TextStyle
+import java.text.SimpleDateFormat
 import java.util.Locale
 
 private val PeriodColumnWidth = 32.dp
@@ -46,12 +46,12 @@ private val HeaderHeight = 32.dp
 private val RowHeight = 56.dp
 private val GridCornerRadius = 16.dp
 private val SectionPadding = 16.dp
-private val FirstWeekendIndex = DayOfWeek.SATURDAY.value - 1
+private const val FirstWeekendIndex = 5
 
 @Composable
 fun WeeklyTimeTableSection(
     state: WeeklyTimeTableState,
-    today: LocalDate,
+    today: String,
     onReloadClick: () -> Unit,
     modifier: Modifier = Modifier,
     verticalScrollState: ScrollState = rememberScrollState(),
@@ -139,7 +139,7 @@ private fun WeeklyTimeTableGrid(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    text = day.date.dayOfWeek.koreanLabel(),
+                                    text = remember(day.date) { weekdayLabel(day.date) },
                                     style = typography.Body2,
                                     color = color.TextSecondary,
                                     textAlign = TextAlign.Center,
@@ -189,8 +189,8 @@ private fun DayColumn(
     dividerColor: Color,
     todayTextColor: Color,
     textColor: Color,
-    textStyle: androidx.compose.ui.text.TextStyle,
-    todayTextStyle: androidx.compose.ui.text.TextStyle,
+    textStyle: TextStyle,
+    todayTextStyle: TextStyle,
 ) {
     Column(modifier = Modifier.width(DayColumnWidth)) {
         repeat(periodCount) { index ->
@@ -221,9 +221,12 @@ private fun DayColumn(
     }
 }
 
-private fun DayOfWeek.koreanLabel(): String = getDisplayName(TextStyle.SHORT, Locale.KOREAN)
+private fun weekdayLabel(date: String): String {
+    val parsed = SimpleDateFormat("yyyyMMdd", Locale.KOREAN).parse(date) ?: return ""
+    return SimpleDateFormat("E", Locale.KOREAN).format(parsed)
+}
 
-private val PreviewWeekDates = (0L..6L).map { LocalDate.of(2026, 12, 7).plusDays(it) }
+private val PreviewWeekDates = (7..13).map { "202612%02d".format(it) }
 
 private val PreviewSubjects = listOf(
     listOf("동아리", "영어", "역사", "사회", "정보", "영어", "음악", "수학", "정보", "사회"),
@@ -244,7 +247,7 @@ private fun previewWeek(subjects: List<List<String>> = PreviewSubjects) = Weekly
 @Composable
 private fun WeeklyTimeTablePreviewFrame(
     state: WeeklyTimeTableState,
-    today: LocalDate,
+    today: String,
 ) {
     ONMITheme { color, _ ->
         Box(modifier = Modifier.size(375.dp, 640.dp).background(color.BackgroundMain)) {
@@ -260,19 +263,19 @@ private fun WeeklyTimeTablePreviewFrame(
 @PreviewLightDark
 @Composable
 private fun WeeklyTimeTableSectionTuesdayPreview() {
-    WeeklyTimeTablePreviewFrame(state = previewWeek(), today = LocalDate.of(2026, 12, 8))
+    WeeklyTimeTablePreviewFrame(state = previewWeek(), today = "20261208")
 }
 
 @PreviewLightDark
 @Composable
 private fun WeeklyTimeTableSectionSundayPreview() {
-    WeeklyTimeTablePreviewFrame(state = previewWeek(), today = LocalDate.of(2026, 12, 13))
+    WeeklyTimeTablePreviewFrame(state = previewWeek(), today = "20261213")
 }
 
 @PreviewLightDark
 @Composable
 private fun WeeklyTimeTableSectionNoTodayPreview() {
-    WeeklyTimeTablePreviewFrame(state = previewWeek(), today = LocalDate.of(2026, 12, 15))
+    WeeklyTimeTablePreviewFrame(state = previewWeek(), today = "20261215")
 }
 
 @PreviewLightDark
@@ -290,14 +293,14 @@ private fun WeeklyTimeTableSectionRaggedPreview() {
                 emptyList(),
             )
         ),
-        today = LocalDate.of(2026, 12, 8),
+        today = "20261208",
     )
 }
 
 @PreviewLightDark
 @Composable
 private fun WeeklyTimeTableSectionLoadingPreview() {
-    WeeklyTimeTablePreviewFrame(state = WeeklyTimeTableState.Loading, today = LocalDate.of(2026, 12, 8))
+    WeeklyTimeTablePreviewFrame(state = WeeklyTimeTableState.Loading, today = "20261208")
 }
 
 @PreviewLightDark
@@ -305,6 +308,6 @@ private fun WeeklyTimeTableSectionLoadingPreview() {
 private fun WeeklyTimeTableSectionFailurePreview() {
     WeeklyTimeTablePreviewFrame(
         state = WeeklyTimeTableState.Failure(TimeTableException.Unknown(errorCode = "ERROR-500")),
-        today = LocalDate.of(2026, 12, 8),
+        today = "20261208",
     )
 }

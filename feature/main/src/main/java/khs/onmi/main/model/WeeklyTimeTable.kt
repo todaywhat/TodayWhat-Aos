@@ -1,10 +1,9 @@
 package khs.onmi.main.model
 
 import com.onmi.domain.usecase.timetable.TimeTableException
-import java.time.LocalDate
 
 data class DailyTimeTableUiModel(
-    val date: LocalDate,
+    val date: String,
     val subjects: List<String>,
 )
 

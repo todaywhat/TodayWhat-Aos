@@ -3,19 +3,22 @@ package khs.onmi.main.viewmodel
 import khs.onmi.main.component.WeekType
 import khs.onmi.main.model.DailyTimeTableUiModel
 import khs.onmi.main.model.WeeklyTimeTableState
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 internal fun tempWeeklyTimeTableState(week: WeekType): WeeklyTimeTableState {
     val weekOffset = when (week) {
-        WeekType.LAST_WEEK -> -1L
-        WeekType.THIS_WEEK -> 0L
-        WeekType.NEXT_WEEK -> 1L
+        WeekType.LAST_WEEK -> -1
+        WeekType.THIS_WEEK -> 0
+        WeekType.NEXT_WEEK -> 1
     }
-    val monday = LocalDate.now()
-        .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        .plusWeeks(weekOffset)
+    val formatter = SimpleDateFormat("yyyyMMdd", Locale.KOREAN)
+    val calendar = Calendar.getInstance().apply {
+        firstDayOfWeek = Calendar.MONDAY
+        set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        add(Calendar.WEEK_OF_YEAR, weekOffset)
+    }
 
     val subjects = listOf(
         listOf("국어", "수학", "영어", "한국사", "체육", "정보", "동아리"),
@@ -28,11 +31,10 @@ internal fun tempWeeklyTimeTableState(week: WeekType): WeeklyTimeTableState {
     )
 
     return WeeklyTimeTableState.Success(
-        days = subjects.mapIndexed { index, daySubjects ->
-            DailyTimeTableUiModel(
-                date = monday.plusDays(index.toLong()),
-                subjects = daySubjects,
-            )
+        days = subjects.map { daySubjects ->
+            val date = formatter.format(calendar.time)
+            calendar.add(Calendar.DAY_OF_MONTH, 1)
+            DailyTimeTableUiModel(date = date, subjects = daySubjects)
         }
     )
 }
