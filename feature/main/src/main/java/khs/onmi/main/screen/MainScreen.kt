@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,7 +64,7 @@ fun MainScreen(
         }
     }
 
-    ONMITheme { color, typography ->
+    ONMITheme { color, _ ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -75,21 +74,13 @@ fun MainScreen(
             Spacer(modifier = Modifier.height(16.dp))
             TopNavigationBar(
                 leading = {
-                    if (uiState.selectedWeek != null) {
-                        WeekSelector(
-                            modifier = Modifier.offset(x = (-4).dp),
-                            selectedWeek = uiState.selectedWeek,
-                            expanded = isWeekSelectorExpanded,
-                            onExpandedChange = { isWeekSelectorExpanded = it },
-                            onWeekSelected = onWeekSelected
-                        )
-                    } else {
-                        Text(
-                            text = "오늘뭐임",
-                            style = typography.Headline3,
-                            color = color.Black
-                        )
-                    }
+                    WeekSelector(
+                        modifier = Modifier.offset(x = (-4).dp),
+                        selectedWeek = uiState.selectedWeek,
+                        expanded = isWeekSelectorExpanded,
+                        onExpandedChange = { isWeekSelectorExpanded = it },
+                        onWeekSelected = onWeekSelected
+                    )
                 },
                 trailing = {
                     WrappedIconButton(onClick = { navigate(ONMINavRoutes.SETTING) }) {
@@ -106,7 +97,7 @@ fun MainScreen(
                 school = uiState.schoolName,
                 grade = uiState.grade,
                 `class` = uiState.`class`,
-                date = if (uiState.selectedWeek != null) null else uiState.targetDate
+                date = uiState.targetDate
             )
             Spacer(modifier = Modifier.height(25.dp))
             MainTabRow(
@@ -143,23 +134,6 @@ private fun MainScreenPre() {
             grade = 3,
             `class` = 1,
             targetDate = "12월 8일",
-        ),
-        navigate = {},
-        reloadTimeTable = {},
-        reloadMeal = {},
-        onWeekSelected = {},
-    )
-}
-
-@PreviewLightDark
-@Composable
-private fun WeeklyMainScreenPre() {
-    MainScreen(
-        uiState = MainState(
-            schoolName = "광주소프트웨어마이스터고등학교",
-            grade = 3,
-            `class` = 1,
-            selectedWeek = WeekType.THIS_WEEK,
         ),
         navigate = {},
         reloadTimeTable = {},

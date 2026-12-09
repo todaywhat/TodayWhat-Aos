@@ -102,8 +102,6 @@ class MainViewModel @Inject constructor(
     }
 
     fun selectWeek(week: WeekType) = intent {
-        if (state.selectedWeek == null) return@intent
-
         reduce {
             state.copy(selectedWeek = week)
         }

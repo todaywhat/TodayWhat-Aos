@@ -12,5 +12,5 @@ data class MainState(
     val mealState: MealState = MealState.Loading,
     val timeTableState: TimeTableState = TimeTableState.Loading,
     val selectedAllergyIds: Set<Int> = emptySet(),
-    val selectedWeek: WeekType? = null,
+    val selectedWeek: WeekType = WeekType.THIS_WEEK,
 )
