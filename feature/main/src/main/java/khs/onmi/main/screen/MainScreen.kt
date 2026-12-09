@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.onmi.domain.model.meal.MealMenuItem
+import com.onmi.domain.util.DateUtils
 import khs.onmi.core.common.android.EventLogger
 import khs.onmi.core.common.android.SelectedType
 import khs.onmi.core.designsystem.component.InfoCard
@@ -29,10 +31,15 @@ import khs.onmi.core.designsystem.icon.SettingIcon
 import khs.onmi.core.designsystem.theme.ONMITheme
 import khs.onmi.core.designsystem.utils.WrappedIconButton
 import khs.onmi.main.component.MainTabRow
-import khs.onmi.main.component.MealsSection
 import khs.onmi.main.component.TimeTableSection
 import khs.onmi.main.component.WeekSelector
 import khs.onmi.main.component.WeekType
+import khs.onmi.main.component.WeeklyMealsSection
+import khs.onmi.main.model.DailyMealUiModel
+import khs.onmi.main.model.FocusedMeal
+import khs.onmi.main.model.MealTime
+import khs.onmi.main.model.MealUiModel
+import khs.onmi.main.model.WeeklyMealState
 import khs.onmi.main.viewmodel.container.MainState
 import khs.onmi.navigation.ONMINavRoutes
 
@@ -43,6 +50,7 @@ fun MainScreen(
     reloadTimeTable: () -> Unit,
     reloadMeal: () -> Unit,
     onWeekSelected: (WeekType) -> Unit,
+    onContactClick: () -> Unit,
 ) {
     var isWeekSelectorExpanded by remember { mutableStateOf(false) }
     val pagerState = rememberPagerState(pageCount = { 2 })
@@ -108,10 +116,12 @@ fun MainScreen(
                 state = pagerState,
             ) { index ->
                 when (index) {
-                    0 -> MealsSection(
-                        state = uiState.mealState,
+                    0 -> WeeklyMealsSection(
+                        state = uiState.weeklyMealState,
+                        today = remember { DateUtils.convertMillisToDateString(System.currentTimeMillis()) },
                         selectedAllergyIds = uiState.selectedAllergyIds,
-                        onReloadClick = reloadMeal
+                        onReloadClick = reloadMeal,
+                        onContactClick = onContactClick
                     )
 
                     1 -> TimeTableSection(
@@ -137,5 +147,40 @@ private fun MainScreenPre() {
         reloadTimeTable = {},
         reloadMeal = {},
         onWeekSelected = {},
+        onContactClick = {},
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun MainScreenWithMealsPre() {
+    val today = DateUtils.convertMillisToDateString(System.currentTimeMillis())
+    val menus = listOf(
+        MealMenuItem("쌀밥", emptyList()),
+        MealMenuItem("쇠고기야채죽", emptyList()),
+        MealMenuItem("어묵채볶음", listOf(1)),
+        MealMenuItem("배추김치", emptyList()),
+    )
+    MainScreen(
+        uiState = MainState(
+            schoolName = "광주소프트웨어마이스터고등학교",
+            grade = 3,
+            `class` = 1,
+            weeklyMealState = WeeklyMealState.Success(
+                days = listOf(
+                    DailyMealUiModel(
+                        date = today,
+                        meals = MealTime.entries.map { MealUiModel(it, "2,124 Kcal", menus) }
+                    ),
+                    DailyMealUiModel(date = DateUtils.getNextDayDate(), meals = emptyList()),
+                ),
+                focusedMeal = FocusedMeal(today, MealTime.LUNCH)
+            ),
+        ),
+        navigate = {},
+        reloadTimeTable = {},
+        reloadMeal = {},
+        onWeekSelected = {},
+        onContactClick = {},
     )
 }
