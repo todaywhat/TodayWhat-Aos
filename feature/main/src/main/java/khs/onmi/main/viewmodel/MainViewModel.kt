@@ -33,7 +33,14 @@ class MainViewModel @Inject constructor(
     init {
         settingMainScreen()
         collectAllergyIds()
-        intent { reduce { state.copy(weeklyMealState = tempWeeklyMealState(state.selectedWeek)) } }
+        intent {
+            reduce {
+                state.copy(
+                    weeklyMealState = tempWeeklyMealState(state.selectedWeek),
+                    weeklyTimeTableState = tempWeeklyTimeTableState(state.selectedWeek),
+                )
+            }
+        }
     }
 
     private fun collectAllergyIds() = intent {
@@ -102,7 +109,11 @@ class MainViewModel @Inject constructor(
 
     fun selectWeek(week: WeekType) = intent {
         reduce {
-            state.copy(selectedWeek = week, weeklyMealState = tempWeeklyMealState(week))
+            state.copy(
+                selectedWeek = week,
+                weeklyMealState = tempWeeklyMealState(week),
+                weeklyTimeTableState = tempWeeklyTimeTableState(week),
+            )
         }
     }
 }

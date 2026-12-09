@@ -31,10 +31,10 @@ import khs.onmi.core.designsystem.icon.SettingIcon
 import khs.onmi.core.designsystem.theme.ONMITheme
 import khs.onmi.core.designsystem.utils.WrappedIconButton
 import khs.onmi.main.component.MainTabRow
-import khs.onmi.main.component.TimeTableSection
 import khs.onmi.main.component.WeekSelector
 import khs.onmi.main.component.WeekType
 import khs.onmi.main.component.WeeklyMealsSection
+import khs.onmi.main.component.WeeklyTimeTableSection
 import khs.onmi.main.model.DailyMealUiModel
 import khs.onmi.main.model.FocusedMeal
 import khs.onmi.main.model.MealTime
@@ -124,8 +124,9 @@ fun MainScreen(
                         onContactClick = onContactClick
                     )
 
-                    1 -> TimeTableSection(
-                        timeTableState = uiState.timeTableState,
+                    1 -> WeeklyTimeTableSection(
+                        state = uiState.weeklyTimeTableState,
+                        today = remember { DateUtils.convertMillisToDateString(System.currentTimeMillis()) },
                         onReloadClick = reloadTimeTable
                     )
                 }
