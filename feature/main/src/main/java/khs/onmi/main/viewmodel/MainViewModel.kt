@@ -9,8 +9,8 @@ import com.onmi.domain.usecase.meal.MealState
 import com.onmi.domain.usecase.timetable.GetTimeTableUseCase
 import com.onmi.domain.usecase.timetable.TimeTableState
 import com.onmi.domain.usecase.user.GetUserInfoFlowUseCase
-import com.onmi.domain.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
+import khs.onmi.main.component.WeekType
 import khs.onmi.main.viewmodel.container.MainSideEffect
 import khs.onmi.main.viewmodel.container.MainState
 import kotlinx.coroutines.flow.catch
@@ -33,6 +33,14 @@ class MainViewModel @Inject constructor(
     init {
         settingMainScreen()
         collectAllergyIds()
+        intent {
+            reduce {
+                state.copy(
+                    weeklyMealState = tempWeeklyMealState(state.selectedWeek),
+                    weeklyTimeTableState = tempWeeklyTimeTableState(state.selectedWeek),
+                )
+            }
+        }
     }
 
     private fun collectAllergyIds() = intent {
@@ -59,7 +67,6 @@ class MainViewModel @Inject constructor(
             intent {
                 reduce {
                     state.copy(
-                        targetDate = DateUtils.convertToMonthDay(targetDate),
                         schoolName = userEntity.schoolName,
                         grade = userEntity.grade,
                         `class` = userEntity.classroom
@@ -97,6 +104,16 @@ class MainViewModel @Inject constructor(
             reduce {
                 state.copy(mealState = response)
             }
+        }
+    }
+
+    fun selectWeek(week: WeekType) = intent {
+        reduce {
+            state.copy(
+                selectedWeek = week,
+                weeklyMealState = tempWeeklyMealState(week),
+                weeklyTimeTableState = tempWeeklyTimeTableState(week),
+            )
         }
     }
 }
