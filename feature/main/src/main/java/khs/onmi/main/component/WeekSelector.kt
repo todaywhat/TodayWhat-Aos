@@ -1,5 +1,6 @@
 package khs.onmi.main.component
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -21,17 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
 import khs.onmi.core.designsystem.icon.DownIcon
 import khs.onmi.core.designsystem.modifier.onmiClickable
 import khs.onmi.core.designsystem.theme.ONMITheme
@@ -53,14 +47,12 @@ fun WeekSelector(
     selectedWeek: WeekType,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    onWeekSelected: (WeekType) -> Unit,
+    onBottomPositioned: (Int) -> Unit,
 ) {
-    var anchorBottomPx by remember { mutableIntStateOf(0) }
-
     ONMITheme { color, typography ->
         Row(
             modifier = modifier
-                .onGloballyPositioned { anchorBottomPx = it.boundsInWindow().bottom.roundToInt() }
+                .onGloballyPositioned { onBottomPositioned(it.boundsInRoot().bottom.roundToInt()) }
                 .clip(RoundedCornerShape(4.dp))
                 .onmiClickable(onClick = { onExpandedChange(!expanded) })
                 .padding(4.dp),
@@ -77,35 +69,38 @@ fun WeekSelector(
             )
         }
     }
+}
 
-    if (expanded) {
-        Popup(
-            popupPositionProvider = FullWindowPositionProvider,
-            properties = PopupProperties(focusable = true),
-            onDismissRequest = { onExpandedChange(false) },
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(SelectorScrimColor)
-                    .onmiClickable(
-                        rippleEnabled = false,
-                        onClick = { onExpandedChange(false) }
-                    )
-            ) {
-                WeekSegmentedControl(
-                    modifier = Modifier
-                        .offset { IntOffset(x = 0, y = anchorBottomPx + SelectorPanelTopGap.roundToPx()) }
-                        .fillMaxWidth()
-                        .padding(horizontal = SelectorPanelHorizontalMargin),
-                    selectedWeek = selectedWeek,
-                    onWeekSelected = { week ->
-                        onExpandedChange(false)
-                        onWeekSelected(week)
-                    },
-                )
-            }
-        }
+@Composable
+fun WeekSelectorPanel(
+    modifier: Modifier = Modifier,
+    anchorBottomPx: Int,
+    selectedWeek: WeekType,
+    onWeekSelected: (WeekType) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    BackHandler(onBack = onDismiss)
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(SelectorScrimColor)
+            .onmiClickable(
+                rippleEnabled = false,
+                onClick = onDismiss
+            )
+    ) {
+        WeekSegmentedControl(
+            modifier = Modifier
+                .offset { IntOffset(x = 0, y = anchorBottomPx + SelectorPanelTopGap.roundToPx()) }
+                .fillMaxWidth()
+                .padding(horizontal = SelectorPanelHorizontalMargin),
+            selectedWeek = selectedWeek,
+            onWeekSelected = { week ->
+                onDismiss()
+                onWeekSelected(week)
+            },
+        )
     }
 }
 
@@ -146,19 +141,10 @@ fun WeekSegmentedControl(
     }
 }
 
-private object FullWindowPositionProvider : PopupPositionProvider {
-    override fun calculatePosition(
-        anchorBounds: IntRect,
-        windowSize: IntSize,
-        layoutDirection: LayoutDirection,
-        popupContentSize: IntSize,
-    ): IntOffset = IntOffset.Zero
-}
-
 @PreviewLightDark
 @Composable
 private fun WeekSelectorPre() {
-    var selectedWeek by remember { mutableStateOf(WeekType.THIS_WEEK) }
+    val selectedWeek = WeekType.THIS_WEEK
     var expanded by remember { mutableStateOf(false) }
 
     ONMITheme { color, _ ->
@@ -172,7 +158,7 @@ private fun WeekSelectorPre() {
                 selectedWeek = selectedWeek,
                 expanded = expanded,
                 onExpandedChange = { expanded = it },
-                onWeekSelected = { selectedWeek = it },
+                onBottomPositioned = {},
             )
         }
     }
