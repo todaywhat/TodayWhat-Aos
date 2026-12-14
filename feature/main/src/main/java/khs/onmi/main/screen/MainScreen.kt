@@ -2,6 +2,7 @@ package khs.onmi.main.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +33,7 @@ import khs.onmi.main.component.MainTabRow
 import khs.onmi.main.component.MealsSection
 import khs.onmi.main.component.TimeTableSection
 import khs.onmi.main.component.WeekSelector
+import khs.onmi.main.component.WeekSelectorPanel
 import khs.onmi.main.component.WeekType
 import khs.onmi.main.viewmodel.container.MainState
 import khs.onmi.navigation.ONMINavRoutes
@@ -45,6 +47,7 @@ fun MainScreen(
     onWeekSelected: (WeekType) -> Unit,
 ) {
     var isWeekSelectorExpanded by remember { mutableStateOf(false) }
+    var weekSelectorBottomPx by remember { mutableIntStateOf(0) }
     val pagerState = rememberPagerState(pageCount = { 2 })
     var dragStartPage by remember { mutableIntStateOf(pagerState.currentPage) }
 
@@ -65,60 +68,71 @@ fun MainScreen(
     }
 
     ONMITheme { color, _ ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(color.BackgroundMain)
-                .safeDrawingPadding()
-        ) {
-            Spacer(modifier = Modifier.height(16.dp))
-            TopNavigationBar(
-                leading = {
-                    WeekSelector(
-                        modifier = Modifier.offset(x = (-4).dp),
-                        selectedWeek = uiState.selectedWeek,
-                        expanded = isWeekSelectorExpanded,
-                        onExpandedChange = { isWeekSelectorExpanded = it },
-                        onWeekSelected = onWeekSelected
-                    )
-                },
-                trailing = {
-                    WrappedIconButton(onClick = { navigate(ONMINavRoutes.SETTING) }) {
-                        SettingIcon(tint = color.Black)
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(color.BackgroundMain)
+                    .safeDrawingPadding()
+            ) {
+                Spacer(modifier = Modifier.height(16.dp))
+                TopNavigationBar(
+                    leading = {
+                        WeekSelector(
+                            modifier = Modifier.offset(x = (-4).dp),
+                            selectedWeek = uiState.selectedWeek,
+                            expanded = isWeekSelectorExpanded,
+                            onExpandedChange = { isWeekSelectorExpanded = it },
+                            onBottomPositioned = { weekSelectorBottomPx = it }
+                        )
+                    },
+                    trailing = {
+                        WrappedIconButton(onClick = { navigate(ONMINavRoutes.SETTING) }) {
+                            SettingIcon(tint = color.Black)
+                        }
+                    }
+                )
+                Spacer(modifier = Modifier.height(21.dp))
+                InfoCard(
+                    modifier = Modifier
+                        .height(95.dp)
+                        .padding(horizontal = 16.dp),
+                    isMeal = pagerState.currentPage == 0,
+                    school = uiState.schoolName,
+                    grade = uiState.grade,
+                    `class` = uiState.`class`
+                )
+                Spacer(modifier = Modifier.height(25.dp))
+                MainTabRow(
+                    pagerState = pagerState,
+                    tabs = listOf("급식", "시간표")
+                )
+                HorizontalPager(
+                    modifier = Modifier.fillMaxSize(),
+                    state = pagerState,
+                ) { index ->
+                    when (index) {
+                        0 -> MealsSection(
+                            state = uiState.mealState,
+                            selectedAllergyIds = uiState.selectedAllergyIds,
+                            onReloadClick = reloadMeal
+                        )
+
+                        1 -> TimeTableSection(
+                            timeTableState = uiState.timeTableState,
+                            onReloadClick = reloadTimeTable
+                        )
                     }
                 }
-            )
-            Spacer(modifier = Modifier.height(21.dp))
-            InfoCard(
-                modifier = Modifier
-                    .height(95.dp)
-                    .padding(horizontal = 16.dp),
-                isMeal = pagerState.currentPage == 0,
-                school = uiState.schoolName,
-                grade = uiState.grade,
-                `class` = uiState.`class`
-            )
-            Spacer(modifier = Modifier.height(25.dp))
-            MainTabRow(
-                pagerState = pagerState,
-                tabs = listOf("급식", "시간표")
-            )
-            HorizontalPager(
-                modifier = Modifier.fillMaxSize(),
-                state = pagerState,
-            ) { index ->
-                when (index) {
-                    0 -> MealsSection(
-                        state = uiState.mealState,
-                        selectedAllergyIds = uiState.selectedAllergyIds,
-                        onReloadClick = reloadMeal
-                    )
+            }
 
-                    1 -> TimeTableSection(
-                        timeTableState = uiState.timeTableState,
-                        onReloadClick = reloadTimeTable
-                    )
-                }
+            if (isWeekSelectorExpanded) {
+                WeekSelectorPanel(
+                    anchorBottomPx = weekSelectorBottomPx,
+                    selectedWeek = uiState.selectedWeek,
+                    onWeekSelected = onWeekSelected,
+                    onDismiss = { isWeekSelectorExpanded = false }
+                )
             }
         }
     }
