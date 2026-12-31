@@ -9,4 +9,11 @@ interface MealDataSource {
         schoolCode: String,
         date: String,
     ): GetTodayMealsResponse
+
+    suspend fun getMealsByDate(
+        educationCode: String,
+        schoolCode: String,
+        fromDate: String,
+        toDate: String,
+    ): Map<String, GetTodayMealsResponse>
 }

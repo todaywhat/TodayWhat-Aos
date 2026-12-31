@@ -13,10 +13,26 @@ import java.util.Date
 import java.util.Locale
 
 object DateUtils {
+    private const val DAYS_IN_WEEK = 7
+
     fun convertMillisToDateString(millis: Long): String {
         val formatter = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
         val date = Date(millis)
         return formatter.format(date)
+    }
+
+    /**
+     * [base]가 속한 주(월~일)에서 [weekOffset]주 떨어진 주의 날짜 7개를 yyyyMMdd로 반환한다.
+     */
+    fun getWeekDates(weekOffset: Int, base: Calendar = Calendar.getInstance()): List<String> {
+        val formatter = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+        val calendar = base.clone() as Calendar
+        val daysFromMonday = (calendar.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY + DAYS_IN_WEEK) % DAYS_IN_WEEK
+        calendar.add(Calendar.DAY_OF_MONTH, weekOffset * DAYS_IN_WEEK - daysFromMonday)
+
+        return List(DAYS_IN_WEEK) {
+            formatter.format(calendar.time).also { calendar.add(Calendar.DAY_OF_MONTH, 1) }
+        }
     }
 
     fun checkIsWeekend(): Boolean {

@@ -5,12 +5,16 @@ import androidx.lifecycle.viewModelScope
 import com.onmi.domain.usecase.allergy.GetSelectedAllergyIdsUseCase
 import com.onmi.domain.usecase.common.CalculateTargetDateUseCase
 import com.onmi.domain.usecase.meal.GetMealsUseCase
+import com.onmi.domain.usecase.meal.GetWeeklyMealsUseCase
 import com.onmi.domain.usecase.meal.MealState
 import com.onmi.domain.usecase.timetable.GetTimeTableUseCase
 import com.onmi.domain.usecase.timetable.TimeTableState
 import com.onmi.domain.usecase.user.GetUserInfoFlowUseCase
+import com.onmi.domain.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import khs.onmi.main.component.WeekType
+import khs.onmi.main.model.WeeklyMealState
+import khs.onmi.main.model.toWeeklyMealState
 import khs.onmi.main.viewmodel.container.MainSideEffect
 import khs.onmi.main.viewmodel.container.MainState
 import kotlinx.coroutines.flow.catch
@@ -18,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.viewmodel.container
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 
 @HiltViewModel
@@ -25,20 +30,20 @@ class MainViewModel @Inject constructor(
     private val calculateTargetDateUseCase: CalculateTargetDateUseCase,
     private val getTimeTableUseCase: GetTimeTableUseCase,
     private val getMealsUseCase: GetMealsUseCase,
+    private val getWeeklyMealsUseCase: GetWeeklyMealsUseCase,
     private val getUserInfoFlowUseCase: GetUserInfoFlowUseCase,
     private val getSelectedAllergyIdsUseCase: GetSelectedAllergyIdsUseCase,
 ) : ContainerHost<MainState, MainSideEffect>, ViewModel() {
     override val container = container<MainState, MainSideEffect>(MainState())
+
+    private val weeklyMealsRequestId = AtomicInteger()
 
     init {
         settingMainScreen()
         collectAllergyIds()
         intent {
             reduce {
-                state.copy(
-                    weeklyMealState = tempWeeklyMealState(state.selectedWeek),
-                    weeklyTimeTableState = tempWeeklyTimeTableState(state.selectedWeek),
-                )
+                state.copy(weeklyTimeTableState = tempWeeklyTimeTableState(state.selectedWeek))
             }
         }
     }
@@ -76,6 +81,7 @@ class MainViewModel @Inject constructor(
 
             launch { getTodayTimeTable(targetDate = targetDate) }
             launch { getTodayMeals(targetDate = targetDate) }
+            reloadWeeklyMeals()
         }
     }
 
@@ -107,13 +113,37 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun selectWeek(week: WeekType) = intent {
+    fun selectWeek(week: WeekType) {
+        intent {
+            reduce {
+                state.copy(
+                    selectedWeek = week,
+                    weeklyTimeTableState = tempWeeklyTimeTableState(week),
+                )
+            }
+        }
+        loadWeeklyMeals(week)
+    }
+
+    fun reloadWeeklyMeals() = loadWeeklyMeals(container.stateFlow.value.selectedWeek)
+
+    private fun loadWeeklyMeals(week: WeekType) = intent {
+        val requestId = weeklyMealsRequestId.incrementAndGet()
+        fun isLatest(state: MainState) = requestId == weeklyMealsRequestId.get() && state.selectedWeek == week
+
         reduce {
-            state.copy(
-                selectedWeek = week,
-                weeklyMealState = tempWeeklyMealState(week),
-                weeklyTimeTableState = tempWeeklyTimeTableState(week),
-            )
+            if (isLatest(state)) state.copy(weeklyMealState = WeeklyMealState.Loading) else state
+        }
+
+        val result = getWeeklyMealsUseCase(weekDates = DateUtils.getWeekDates(week.offset))
+        val today = DateUtils.convertMillisToDateString(System.currentTimeMillis())
+
+        reduce {
+            if (isLatest(state)) {
+                state.copy(weeklyMealState = result.toWeeklyMealState(today = today))
+            } else {
+                state
+            }
         }
     }
 }

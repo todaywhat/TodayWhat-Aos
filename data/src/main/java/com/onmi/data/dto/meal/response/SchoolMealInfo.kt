@@ -11,4 +11,6 @@ data class SchoolMealInfo(
     val meal: String,
     @SerialName("CAL_INFO") // 칼로리 정보
     val kcal: String,
+    @SerialName("MLSV_YMD") // 급식 일자 (yyyyMMdd)
+    val date: String = "",
 )
