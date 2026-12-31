@@ -21,4 +21,18 @@ class MealRepositoryImpl @Inject constructor(
             date = date
         ).toModel()
     }
+
+    override suspend fun getMealsByDate(
+        educationCode: String,
+        schoolCode: String,
+        fromDate: String,
+        toDate: String,
+    ): Map<String, GetMealsResponseModel> {
+        return service.getMealsByDate(
+            educationCode = educationCode,
+            schoolCode = schoolCode,
+            fromDate = fromDate,
+            toDate = toDate
+        ).mapValues { (_, meals) -> meals.toModel() }
+    }
 }

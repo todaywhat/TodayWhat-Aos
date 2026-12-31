@@ -28,10 +28,34 @@ class MealDataSourceImpl @Inject constructor(
             parameter("MLSV_YMD", date)
         }.bodyOrThrow<GetTodayMealsListResponse>().meals!![1].row
 
+        return response.toMealsResponse()
+    }
+
+    override suspend fun getMealsByDate(
+        educationCode: String,
+        schoolCode: String,
+        fromDate: String,
+        toDate: String,
+    ): Map<String, GetTodayMealsResponse> {
+        val response = httpClient.get {
+            url("/hub/mealServiceDietInfo")
+            parameter("ATPT_OFCDC_SC_CODE", educationCode)
+            parameter("SD_SCHUL_CODE", schoolCode)
+            parameter("MLSV_FROM_YMD", fromDate)
+            parameter("MLSV_TO_YMD", toDate)
+            parameter("pSize", WEEKLY_PAGE_SIZE)
+        }.bodyOrThrow<GetTodayMealsListResponse>().meals!![1].row
+
+        return response
+            .groupBy { it.date }
+            .mapValues { (_, meals) -> meals.toMealsResponse() }
+    }
+
+    private fun List<SchoolMealInfo>.toMealsResponse(): GetTodayMealsResponse {
         return GetTodayMealsResponse(
-            breakfast = response.findMealInfo("조식"),
-            lunch = response.findMealInfo("중식"),
-            dinner = response.findMealInfo("석식")
+            breakfast = findMealInfo("조식"),
+            lunch = findMealInfo("중식"),
+            dinner = findMealInfo("석식")
         )
     }
 
@@ -56,5 +80,9 @@ class MealDataSourceImpl @Inject constructor(
                 schoolMealInfo.kcal
             )
         } ?: Pair(emptyList(), "")
+    }
+
+    private companion object {
+        const val WEEKLY_PAGE_SIZE = 100
     }
 }

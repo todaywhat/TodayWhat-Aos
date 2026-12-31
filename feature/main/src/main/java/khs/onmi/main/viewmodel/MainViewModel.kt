@@ -5,12 +5,16 @@ import androidx.lifecycle.viewModelScope
 import com.onmi.domain.usecase.allergy.GetSelectedAllergyIdsUseCase
 import com.onmi.domain.usecase.common.CalculateTargetDateUseCase
 import com.onmi.domain.usecase.meal.GetMealsUseCase
+import com.onmi.domain.usecase.meal.GetWeeklyMealsUseCase
 import com.onmi.domain.usecase.meal.MealState
 import com.onmi.domain.usecase.timetable.GetTimeTableUseCase
 import com.onmi.domain.usecase.timetable.TimeTableState
 import com.onmi.domain.usecase.user.GetUserInfoFlowUseCase
+import com.onmi.domain.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import khs.onmi.main.component.WeekType
+import khs.onmi.main.model.WeeklyMealState
+import khs.onmi.main.model.toWeeklyMealState
 import khs.onmi.main.viewmodel.container.MainSideEffect
 import khs.onmi.main.viewmodel.container.MainState
 import kotlinx.coroutines.flow.catch
@@ -25,6 +29,7 @@ class MainViewModel @Inject constructor(
     private val calculateTargetDateUseCase: CalculateTargetDateUseCase,
     private val getTimeTableUseCase: GetTimeTableUseCase,
     private val getMealsUseCase: GetMealsUseCase,
+    private val getWeeklyMealsUseCase: GetWeeklyMealsUseCase,
     private val getUserInfoFlowUseCase: GetUserInfoFlowUseCase,
     private val getSelectedAllergyIdsUseCase: GetSelectedAllergyIdsUseCase,
 ) : ContainerHost<MainState, MainSideEffect>, ViewModel() {
@@ -35,10 +40,7 @@ class MainViewModel @Inject constructor(
         collectAllergyIds()
         intent {
             reduce {
-                state.copy(
-                    weeklyMealState = tempWeeklyMealState(state.selectedWeek),
-                    weeklyTimeTableState = tempWeeklyTimeTableState(state.selectedWeek),
-                )
+                state.copy(weeklyTimeTableState = tempWeeklyTimeTableState(state.selectedWeek))
             }
         }
     }
@@ -76,6 +78,7 @@ class MainViewModel @Inject constructor(
 
             launch { getTodayTimeTable(targetDate = targetDate) }
             launch { getTodayMeals(targetDate = targetDate) }
+            reloadWeeklyMeals()
         }
     }
 
@@ -107,13 +110,34 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun selectWeek(week: WeekType) = intent {
+    fun selectWeek(week: WeekType) {
+        intent {
+            reduce {
+                state.copy(
+                    selectedWeek = week,
+                    weeklyTimeTableState = tempWeeklyTimeTableState(week),
+                )
+            }
+        }
+        loadWeeklyMeals(week)
+    }
+
+    fun reloadWeeklyMeals() = loadWeeklyMeals(container.stateFlow.value.selectedWeek)
+
+    private fun loadWeeklyMeals(week: WeekType) = intent {
         reduce {
-            state.copy(
-                selectedWeek = week,
-                weeklyMealState = tempWeeklyMealState(week),
-                weeklyTimeTableState = tempWeeklyTimeTableState(week),
-            )
+            if (state.selectedWeek == week) state.copy(weeklyMealState = WeeklyMealState.Loading) else state
+        }
+
+        val result = getWeeklyMealsUseCase(weekDates = DateUtils.getWeekDates(week.offset))
+        val today = DateUtils.convertMillisToDateString(System.currentTimeMillis())
+
+        reduce {
+            if (state.selectedWeek == week) {
+                state.copy(weeklyMealState = result.toWeeklyMealState(today = today))
+            } else {
+                state
+            }
         }
     }
 }

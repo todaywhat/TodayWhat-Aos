@@ -15,6 +15,7 @@ firebaseCrashlyticsPlugin = "3.0.5"
 glance = "1.1.1"
 googleServices = "4.4.3"
 hilt = "2.56"
+junitJupiter = "5.11.4"
 kotlin = "2.1.21"
 kotlinxSerializationJson = "1.9.0"
 ksp = "2.1.21-2.0.2"
@@ -23,6 +24,10 @@ orbit = "10.0.0"
 
 
 [libraries]
+# test
+junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junitJupiter" }
+junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
+
 # kotlinx, kotlin
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 

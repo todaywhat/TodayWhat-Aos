@@ -31,10 +31,10 @@ import khs.onmi.core.designsystem.modifier.onmiClickable
 import khs.onmi.core.designsystem.theme.ONMITheme
 import kotlin.math.roundToInt
 
-enum class WeekType(val label: String) {
-    LAST_WEEK(label = "저번 주"),
-    THIS_WEEK(label = "이번 주"),
-    NEXT_WEEK(label = "다음 주"),
+enum class WeekType(val label: String, val offset: Int) {
+    LAST_WEEK(label = "저번 주", offset = -1),
+    THIS_WEEK(label = "이번 주", offset = 0),
+    NEXT_WEEK(label = "다음 주", offset = 1),
 }
 
 private val SelectorPanelTopGap = 8.dp
