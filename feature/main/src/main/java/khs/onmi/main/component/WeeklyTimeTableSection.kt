@@ -29,10 +29,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.onmi.domain.usecase.timetable.TimeTableException
+import khs.onmi.core.designsystem.component.AutoResizeText
 import khs.onmi.core.designsystem.component.LoadingLottie
 import khs.onmi.core.designsystem.theme.ONMITheme
 import khs.onmi.main.model.DailyTimeTableUiModel
@@ -207,14 +207,12 @@ private fun DayColumn(
                         thickness = 1.dp,
                     )
                 }
-                Text(
-                    modifier = Modifier.padding(horizontal = 8.dp),
+                AutoResizeText(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     text = subjects.getOrNull(index).orEmpty(),
                     style = if (isToday) todayTextStyle else textStyle,
                     color = if (isToday) todayTextColor else textColor,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
