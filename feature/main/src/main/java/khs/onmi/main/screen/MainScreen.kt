@@ -52,7 +52,6 @@ fun MainScreen(
     reloadTimeTable: () -> Unit,
     reloadMeal: () -> Unit,
     onWeekSelected: (WeekType) -> Unit,
-    onContactClick: () -> Unit,
 ) {
     var isWeekSelectorExpanded by remember { mutableStateOf(false) }
     var weekSelectorBottomPx by remember { mutableIntStateOf(0) }
@@ -124,8 +123,7 @@ fun MainScreen(
                             state = uiState.weeklyMealState,
                             today = remember { DateUtils.convertMillisToDateString(System.currentTimeMillis()) },
                             selectedAllergyIds = uiState.selectedAllergyIds,
-                            onReloadClick = reloadMeal,
-                            onContactClick = onContactClick
+                            onReloadClick = reloadMeal
                         )
 
                         1 -> WeeklyTimeTableSection(
@@ -161,8 +159,7 @@ private fun MainScreenPre() {
         navigate = {},
         reloadTimeTable = {},
         reloadMeal = {},
-        onWeekSelected = {},
-        onContactClick = {},
+        onWeekSelected = {}
     )
 }
 
@@ -195,7 +192,6 @@ private fun MainScreenWithMealsPre() {
         navigate = {},
         reloadTimeTable = {},
         reloadMeal = {},
-        onWeekSelected = {},
-        onContactClick = {},
+        onWeekSelected = {}
     )
 }

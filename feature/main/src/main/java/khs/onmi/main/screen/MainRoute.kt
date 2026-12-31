@@ -42,7 +42,6 @@ fun MainRoute(
         navigate = navController::navigate,
         reloadTimeTable = viewModel::reloadWeeklyTimeTable,
         reloadMeal = viewModel::reloadWeeklyMeals,
-        onWeekSelected = viewModel::selectWeek,
-        onContactClick = {}
+        onWeekSelected = viewModel::selectWeek
     )
 }
