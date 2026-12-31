@@ -40,7 +40,7 @@ fun MainRoute(
     MainScreen(
         uiState = uiState,
         navigate = navController::navigate,
-        reloadTimeTable = viewModel::getTodayTimeTable,
+        reloadTimeTable = viewModel::reloadWeeklyTimeTable,
         reloadMeal = viewModel::reloadWeeklyMeals,
         onWeekSelected = viewModel::selectWeek,
         onContactClick = {}

@@ -28,4 +28,26 @@ class TimeTableRepositoryImpl @Inject constructor(
             date = date
         )
     }
+
+    override suspend fun getTimeTableByDate(
+        schoolCode: String,
+        schoolType: SchoolType,
+        educationCode: String,
+        grade: Int,
+        `class`: Int,
+        department: String?,
+        fromDate: String,
+        toDate: String,
+    ): Map<String, List<String>>? {
+        return service.getTimeTableByDate(
+            schoolCode = schoolCode,
+            schoolType = schoolType,
+            educationCode = educationCode,
+            grade = grade,
+            `class` = `class`,
+            department = department,
+            fromDate = fromDate,
+            toDate = toDate
+        )
+    }
 }
