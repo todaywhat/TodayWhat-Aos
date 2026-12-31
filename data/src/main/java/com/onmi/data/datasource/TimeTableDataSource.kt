@@ -13,4 +13,15 @@ interface TimeTableDataSource {
         department: String?,
         date: String,
     ): List<String>?
+
+    suspend fun getTimeTableByDate(
+        schoolCode: String,
+        schoolType: SchoolType,
+        educationCode: String,
+        grade: Int,
+        `class`: Int,
+        department: String?,
+        fromDate: String,
+        toDate: String,
+    ): Map<String, List<String>>?
 }
