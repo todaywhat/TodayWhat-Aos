@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.onmi.domain.model.meal.MealMenuItem
@@ -127,6 +128,9 @@ private fun WeeklyMealList(
                 visibleItems.none { it.index == todayHeaderIndex }
         }
     }
+    val isTodayAbove by remember(listState, todayHeaderIndex) {
+        derivedStateOf { todayHeaderIndex != null && todayHeaderIndex < listState.firstVisibleItemIndex }
+    }
 
     ONMITheme { color, typography ->
         Box(
@@ -169,6 +173,7 @@ private fun WeeklyMealList(
             }
             if (showTodayButton && todayHeaderIndex != null) {
                 TodayButton(
+                    isTodayAbove = isTodayAbove,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 16.dp, bottom = 24.dp),
@@ -181,6 +186,7 @@ private fun WeeklyMealList(
 
 @Composable
 private fun TodayButton(
+    isTodayAbove: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -194,7 +200,10 @@ private fun TodayButton(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ArrowUpIcon(tint = color.White)
+            ArrowUpIcon(
+                tint = color.White,
+                modifier = Modifier.rotate(if (isTodayAbove) 0f else 180f)
+            )
             Text(
                 text = "오늘",
                 style = typography.Headline3,
