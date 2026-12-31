@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.viewmodel.container
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 
 @HiltViewModel
@@ -34,6 +35,8 @@ class MainViewModel @Inject constructor(
     private val getSelectedAllergyIdsUseCase: GetSelectedAllergyIdsUseCase,
 ) : ContainerHost<MainState, MainSideEffect>, ViewModel() {
     override val container = container<MainState, MainSideEffect>(MainState())
+
+    private val weeklyMealsRequestId = AtomicInteger()
 
     init {
         settingMainScreen()
@@ -125,15 +128,18 @@ class MainViewModel @Inject constructor(
     fun reloadWeeklyMeals() = loadWeeklyMeals(container.stateFlow.value.selectedWeek)
 
     private fun loadWeeklyMeals(week: WeekType) = intent {
+        val requestId = weeklyMealsRequestId.incrementAndGet()
+        fun isLatest(state: MainState) = requestId == weeklyMealsRequestId.get() && state.selectedWeek == week
+
         reduce {
-            if (state.selectedWeek == week) state.copy(weeklyMealState = WeeklyMealState.Loading) else state
+            if (isLatest(state)) state.copy(weeklyMealState = WeeklyMealState.Loading) else state
         }
 
         val result = getWeeklyMealsUseCase(weekDates = DateUtils.getWeekDates(week.offset))
         val today = DateUtils.convertMillisToDateString(System.currentTimeMillis())
 
         reduce {
-            if (state.selectedWeek == week) {
+            if (isLatest(state)) {
                 state.copy(weeklyMealState = result.toWeeklyMealState(today = today))
             } else {
                 state
