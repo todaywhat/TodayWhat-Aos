@@ -41,6 +41,7 @@ class MainViewModel @Inject constructor(
     override val container = container<MainState, MainSideEffect>(MainState())
 
     private val weeklyMealsRequestId = AtomicInteger()
+    private val weeklyTimeTableRequestId = AtomicInteger()
 
     init {
         settingMainScreen()
@@ -146,14 +147,17 @@ class MainViewModel @Inject constructor(
     fun reloadWeeklyTimeTable() = loadWeeklyTimeTable(container.stateFlow.value.selectedWeek)
 
     private fun loadWeeklyTimeTable(week: WeekType) = intent {
+        val requestId = weeklyTimeTableRequestId.incrementAndGet()
+        fun isLatest(state: MainState) = requestId == weeklyTimeTableRequestId.get() && state.selectedWeek == week
+
         reduce {
-            if (state.selectedWeek == week) state.copy(weeklyTimeTableState = WeeklyTimeTableState.Loading) else state
+            if (isLatest(state)) state.copy(weeklyTimeTableState = WeeklyTimeTableState.Loading) else state
         }
 
         val result = getWeeklyTimeTableUseCase(weekDates = DateUtils.getWeekDates(week.offset))
 
         reduce {
-            if (state.selectedWeek == week) {
+            if (isLatest(state)) {
                 state.copy(weeklyTimeTableState = result.toWeeklyTimeTableState())
             } else {
                 state
